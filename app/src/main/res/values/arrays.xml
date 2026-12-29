@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string-array name="file_access_entries">
+    <item>@string/pref_file_access_auto</item>
+    <item>Storage Access Framework</item>
+    <item>MediaStore</item>
+    <item>Legacy</item>
+  </string-array>
+
+  <string-array name="file_access_values">
+    <item>auto</item>
+    <item>saf</item>
+    <item>mediastore</item>
+    <item>legacy</item>
+  </string-array>
+
+  <string-array name="decoder_priority_entries">
+    <item>@string/pref_decoder_priority_prefer_device</item>
+    <item>@string/pref_decoder_priority_prefer_app</item>
+    <item>@string/pref_decoder_priority_only_device</item>
+  </string-array>
+
+  <string-array name="interpolation_entries">
+    <item>@string/pref_interpolation_off</item>
+    <item>@string/pref_interpolation_60</item>
+    <item>@string/pref_interpolation_max</item>
+  </string-array>
+
+  <string-array name="interpolation_values">
+    <item>off</item>
+    <item>60</item>
+    <item>max</item>
+  </string-array>
+
+  <string-array name="interpolation_quality_entries">
+    <item>@string/pref_interpolation_quality_max</item>
+    <item>@string/pref_interpolation_quality_high</item>
+    <item>@string/pref_interpolation_quality_medium</item>
+    <item>@string/pref_interpolation_quality_low</item>
+    <item>@string/pref_interpolation_quality_saver</item>
+  </string-array>
+
+  <string-array name="interpolation_quality_values">
+    <item>max</item>
+    <item>high</item>
+    <item>medium</item>
+    <item>low</item>
+    <item>saver</item>
+  </string-array>
+
+  <string-array name="frame_path_entries">
+    <item>@string/pref_frame_path_vulkan</item>
+    <item>@string/pref_frame_path_legacy</item>
+  </string-array>
+
+  <string-array name="frame_path_values" translatable="false">
+    <item>vulkan</item>
+    <item>legacy_gl</item>
+  </string-array>
+
+  <string-array name="interpolation_backend_entries">
+    <item>@string/pref_interpolation_backend_gpu</item>
+    <item>@string/pref_interpolation_backend_npu</item>
+  </string-array>
+
+  <string-array name="interpolation_backend_values">
+    <item>gpu</item>
+    <item>npu</item>
+  </string-array>
+
+  <string-array name="fps_overlay_position_entries">
+    <item>@string/pref_fps_overlay_position_top_left</item>
+    <item>@string/pref_fps_overlay_position_top_right</item>
+  </string-array>
+
+  <string-array name="fps_overlay_position_values">
+    <item>top_left</item>
+    <item>top_right</item>
+  </string-array>
+
+  <string-array name="fps_overlay_mode_entries">
+    <item>@string/pref_fps_overlay_mode_fps</item>
+    <item>@string/pref_fps_overlay_mode_system</item>
+  </string-array>
+
+  <string-array name="fps_overlay_mode_values">
+    <item>fps</item>
+    <item>system</item>
+  </string-array>
+
+  <string-array name="decoder_priority_values">
+    <item>1</item>
+    <item>2</item>
+    <item>0</item>
+  </string-array>
+</resources>

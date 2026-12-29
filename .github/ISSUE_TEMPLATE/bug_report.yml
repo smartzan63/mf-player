@@ -1,0 +1,77 @@
+name: Bug report
+description: Something does not work as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report. Please fill in as much as you can.
+  - type: input
+    id: device
+    attributes:
+      label: Device model
+      placeholder: e.g. Samsung Galaxy S24
+    validations:
+      required: true
+  - type: input
+    id: android
+    attributes:
+      label: Android version
+      placeholder: e.g. Android 15
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in the system app info screen.
+      placeholder: e.g. 0.304
+    validations:
+      required: true
+  - type: input
+    id: video
+    attributes:
+      label: Video codec, resolution and frame rate
+      placeholder: e.g. HEVC 1920x1080 23.976 fps, HDR10
+  - type: dropdown
+    id: backend
+    attributes:
+      label: Interpolation backend
+      options:
+        - GPU
+        - NPU
+        - Interpolation off
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Tap ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: FPS overlay screenshot (optional)
+      description: Turn on Settings > FPS counter, then attach a screenshot while the problem happens.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Remove names, addresses, tokens and file paths from logs and screenshots. Share only media you have permission to publish.

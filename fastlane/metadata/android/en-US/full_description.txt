@@ -1,0 +1,13 @@
+MF Player creates extra frames between video frames during playback. Try it on a slow camera pan or a sports clip. Switch motion interpolation off at any time to see the original motion.
+
+Choose a target of 60 fps or the highest refresh rate of your screen. The actual frame rate depends on your phone, the video and the temperature of your device. A built-in performance test helps you choose a quality level. You can also watch the frame rate on a live graph.
+
+Frame interpolation runs on your device. It uses Vulkan or OpenGL ES on the GPU. Supported Snapdragon devices can also use the neural processor. Interpolation requires a compatible 64-bit ARM device and SDR video.
+
+Open a single video, pick a folder to play videos in order, or enter a network address. The Android file picker lets you choose which files and folders to share with the player.
+
+Choose audio tracks, load subtitle files, adjust playback speed or use picture-in-picture. Swipe to adjust brightness and volume, double tap to seek, or pinch to zoom.
+
+MF Player has no ads, analytics or in-app purchases. You can play local files offline without an account.
+
+Based on Just Player by Marcel Dopita.

@@ -1,0 +1,6 @@
+<resources>
+    <color name="mf_settings_surface">@color/mf_ink</color>
+    <color name="mf_settings_accent">@color/mf_mint</color>
+    <color name="mf_settings_text">@color/mf_ice</color>
+    <color name="mf_settings_detail">@color/mf_secondary</color>
+</resources>

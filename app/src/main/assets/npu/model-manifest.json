@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "file": "rife-v81-standard.bin",
+      "sha256": "8e16b273f4562124552e4d52c0c9526e9fc1436c2d8fe000579c67b34ee4fede"
+    }
+  ]
+}

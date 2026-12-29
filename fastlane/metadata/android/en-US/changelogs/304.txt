@@ -1,0 +1,8 @@
+First public release of MF Player, based on Just Player.
+
+- Real-time frame interpolation to 60 fps or the screen maximum
+- GPU backend (Vulkan, OpenGL ES fallback), optional NPU backend on supported Snapdragon chips
+- Quality levels and a performance test
+- FPS counter overlay
+- Open menu: file, folder, network address
+- Online subtitle search

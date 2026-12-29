@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<HorizontalScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/controls_scroll_view"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="bottom|end"
+    android:paddingStart="@dimen/controls_padding"
+    android:requiresFadingEdge="horizontal"
+    android:fadingEdgeLength="24dp"
+    android:scrollbars="horizontal"
+    android:scrollbarStyle="insideOverlay"
+    android:scrollbarSize="2dp"
+    android:scrollbarThumbHorizontal="@color/controls_scroll_thumb"
+    android:scrollbarTrackHorizontal="@color/controls_scroll_track"
+    android:fadeScrollbars="false">
+
+    <LinearLayout
+        android:id="@+id/controls"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|end"
+        android:layoutDirection="ltr"
+        android:orientation="horizontal" />
+</HorizontalScrollView>

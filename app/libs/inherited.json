@@ -1,0 +1,11 @@
+{
+  "revision": "c593ac3f5ca0784d06f424984abf8650f5bd1f8b",
+  "sha256": {
+    "lib-decoder-av1-release.aar": "0110fb5d50431a4269ebc21c4295bd53abfe11f0158e563368a4a46150999d94",
+    "lib-decoder-ffmpeg-release.aar": "cc47a4274586da3407e4cbaf683ad442fea5fd81f40886b6d4608b4dc51145d4",
+    "lib-decoder-iamf-release.aar": "52f55bd14cc954438adc2e96b58fa51e6cea4d6c1815a37643c8cbba1f5c0aec",
+    "lib-decoder-mpegh-release.aar": "c4c54711795f6d501a419619655514ad1481722c0c3210aef6e0559422529676",
+    "lib-exoplayer-release.aar": "1f0c19f511175450569a2eceedd9bf82db0ea0e4fe5462445f090abc13513682",
+    "lib-ui-release.aar": "726fbd10e34c6e35d414cdb99216bd511fb3d601ef1b3199ed652174a636e0b4"
+  }
+}

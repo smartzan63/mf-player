@@ -1,0 +1,193 @@
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory app:title="@string/pref_general_header">
+
+        <ListPreference
+            app:defaultValue="auto"
+            app:entries="@array/file_access_entries"
+            app:entryValues="@array/file_access_values"
+            app:key="fileAccess"
+            app:title="@string/pref_file_access"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:key="languageAudio"
+            android:defaultValue="device"
+            app:title="@string/pref_language_audio"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:defaultValue="60"
+            app:entries="@array/interpolation_entries"
+            app:entryValues="@array/interpolation_values"
+            app:key="interpolation"
+            app:summary="@string/pref_interpolation_summary"
+            app:title="@string/pref_interpolation" />
+
+        <ListPreference
+            app:defaultValue="max"
+            app:entries="@array/interpolation_quality_entries"
+            app:entryValues="@array/interpolation_quality_values"
+            app:key="interpolation_quality"
+            app:summary="@string/pref_interpolation_quality_summary"
+            app:title="@string/pref_interpolation_quality" />
+
+        <Preference
+            app:key="perf_test"
+            app:summary="@string/perf_test_summary_none"
+            app:title="@string/pref_perf_test" />
+
+        <SwitchPreferenceCompat
+            app:key="interpolation_allow_above_limit"
+            app:defaultValue="false"
+            app:summary="@string/pref_interpolation_allow_above_limit_summary"
+            app:title="@string/pref_interpolation_allow_above_limit" />
+
+        <ListPreference
+            app:defaultValue="gpu"
+            app:entries="@array/interpolation_backend_entries"
+            app:entryValues="@array/interpolation_backend_values"
+            app:key="interpolation_backend"
+            app:title="@string/pref_interpolation_backend" />
+
+        <ListPreference
+            app:key="frame_path"
+            app:defaultValue="vulkan"
+            app:entries="@array/frame_path_entries"
+            app:entryValues="@array/frame_path_values"
+            app:title="@string/pref_frame_path"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:key="frameRateMatching"
+            app:defaultValue="false"
+            app:summaryOn="@string/pref_framerate_matching_on"
+            app:summaryOff="@string/pref_framerate_matching_off"
+            app:title="@string/pref_framerate_matching" />
+
+        <SwitchPreferenceCompat
+            app:key="autoPiP"
+            app:defaultValue="false"
+            app:summaryOn="@string/pref_auto_pip_on"
+            app:summaryOff="@string/pref_auto_pip_off"
+            app:title="@string/pref_auto_pip" />
+
+        <SwitchPreferenceCompat
+            app:key="skipSilence"
+            app:defaultValue="false"
+            app:summaryOn="@string/pref_skip_silence_on"
+            app:summaryOff="@string/pref_skip_silence_off"
+            app:title="@string/pref_skip_silence" />
+
+        <SwitchPreferenceCompat
+            app:key="repeatToggle"
+            app:defaultValue="false"
+            app:summary="@string/pref_repeat_toggle_summary"
+            app:title="@string/pref_repeat_toggle" />
+
+        <SwitchPreferenceCompat
+            app:key="fpsOverlay"
+            app:defaultValue="false"
+            app:summary="@string/pref_fps_overlay_summary"
+            app:title="@string/pref_fps_overlay" />
+
+        <ListPreference
+            app:defaultValue="fps"
+            app:dependency="fpsOverlay"
+            app:entries="@array/fps_overlay_mode_entries"
+            app:entryValues="@array/fps_overlay_mode_values"
+            app:key="fpsOverlayMode"
+            app:title="@string/pref_fps_overlay_mode"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:defaultValue="top_left"
+            app:dependency="fpsOverlay"
+            app:entries="@array/fps_overlay_position_entries"
+            app:entryValues="@array/fps_overlay_position_values"
+            app:key="fpsOverlayPosition"
+            app:title="@string/pref_fps_overlay_position"
+            app:useSimpleSummaryProvider="true" />
+
+        <SeekBarPreference
+            app:defaultValue="100"
+            app:dependency="fpsOverlay"
+            app:key="fpsOverlaySize"
+            app:min="50"
+            android:max="200"
+            app:seekBarIncrement="10"
+            app:showSeekBarValue="true"
+            app:summary="@string/pref_fps_overlay_size_summary"
+            app:title="@string/pref_fps_overlay_size" />
+
+        <SeekBarPreference
+            app:defaultValue="80"
+            app:dependency="fpsOverlay"
+            app:key="fpsOverlayOpacity"
+            app:min="20"
+            android:max="100"
+            app:seekBarIncrement="10"
+            app:showSeekBarValue="true"
+            app:summary="@string/pref_fps_overlay_opacity_summary"
+            app:title="@string/pref_fps_overlay_opacity" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_subtitle_header">
+
+        <SwitchPreferenceCompat
+            app:key="subtitleStyleEmbedded"
+            app:defaultValue="true"
+            android:summaryOn="@string/pref_subtitle_style_embedded_on"
+            android:summaryOff="@string/pref_subtitle_style_embedded_off"
+            app:title="@string/pref_subtitle_style_embedded" />
+
+        <SwitchPreferenceCompat
+            app:key="subtitleStyleBold"
+            app:defaultValue="false"
+            android:summaryOn="@string/pref_subtitle_style_bold_on"
+            android:summaryOff="@string/pref_subtitle_style_bold_off"
+            app:title="@string/pref_subtitle_style_bold" />
+
+        <Preference
+            app:title="@string/pref_captioning_preferences">
+            <intent android:action="android.settings.CAPTIONING_SETTINGS" />
+        </Preference>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/pref_dangerous_header">
+
+        <Preference
+            app:selectable="false"
+            app:summary="@string/pref_dangerous_warning" />
+
+        <ListPreference
+            app:defaultValue="1"
+            app:entries="@array/decoder_priority_entries"
+            app:entryValues="@array/decoder_priority_values"
+            app:key="decoderPriority"
+            app:title="@string/pref_decoder_priority"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:key="tunneling"
+            app:defaultValue="false"
+            app:summary="@string/pref_tunneling_summary"
+            app:title="@string/pref_tunneling" />
+
+        <SwitchPreferenceCompat
+            app:key="mapDV7ToHevc"
+            app:defaultValue="false"
+            app:summaryOn="@string/pref_map_dv7_on"
+            app:summaryOff="@string/pref_map_dv7_off"
+            app:title="@string/pref_map_dv7" />
+
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/about_player">
+        <Preference app:key="privacy" app:title="@string/privacy_policy" />
+        <Preference app:key="notices" app:title="@string/third_party_notices" />
+    </PreferenceCategory>
+</PreferenceScreen>

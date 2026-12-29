@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quality slider row of FrameRatePopup: label and help button, the slider (Saver to Maximum), then the lock line -->
+<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layoutDirection="locale"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+
+        <TextView
+            android:text="@string/interpolation_quality_heading"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:minHeight="@dimen/exo_settings_height"
+            android:layout_marginStart="8dp"
+            android:gravity="center|start"
+            android:textColor="@color/mf_ice"
+            android:textStyle="bold"
+            android:textDirection="locale"
+            android:textSize="@dimen/exo_settings_main_text_size" />
+
+        <TextView
+            android:id="@+id/interpolation_quality_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/mf_mint"
+            android:textStyle="bold"
+            android:textSize="@dimen/exo_settings_main_text_size" />
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:id="@+id/interpolation_quality_info"
+            android:layout_width="@dimen/exo_settings_height"
+            android:layout_height="@dimen/exo_settings_height"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/interpolation_quality_info"
+            app:tint="@android:color/white"
+            android:src="@drawable/ic_info_24dp" />
+    </LinearLayout>
+
+    <androidx.appcompat.widget.AppCompatSeekBar
+        app:tickMark="@drawable/mf_quality_tick"
+        android:id="@+id/interpolation_quality_slider"
+        style="@style/Widget.AppCompat.SeekBar.Discrete"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:layout_marginBottom="6dp"
+        android:contentDescription="@string/pref_interpolation_quality"
+        android:max="4"
+        android:progressTint="@color/mf_mint"
+        android:progressBackgroundTint="@color/mf_teal"
+        android:thumbTint="@color/mf_mint" />
+
+    <!-- Since 0.285: why positions above the measured limit are locked; gone when none is -->
+    <TextView
+        android:id="@+id/interpolation_quality_lock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginBottom="12dp"
+        android:textColor="@color/exo_white"
+        android:textDirection="locale"
+        android:textSize="@dimen/exo_settings_sub_text_size"
+        android:visibility="gone" />
+
+</LinearLayout>

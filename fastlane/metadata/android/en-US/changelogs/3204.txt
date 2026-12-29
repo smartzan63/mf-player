@@ -1,0 +1,1 @@
+Play videos from a file, folder or network address. Try real-time motion interpolation, choose a target frame rate and check playback with the FPS graph.

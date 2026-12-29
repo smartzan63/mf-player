@@ -1,0 +1,9 @@
+[package]
+name = "smooth-timeline"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "smooth_timeline"
+
+[dependencies]
