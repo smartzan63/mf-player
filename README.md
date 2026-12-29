@@ -8,7 +8,9 @@ MF Player has no ads, tracking or in-app purchases. You can use it without an ac
 
 ## Try it
 
-This is a source preview for local builds. The public build uses the GPU. There is no official APK yet. See the [outstanding decoder checks](THIRD_PARTY_NOTICES.md) before distributing a build.
+For a test APK, open the latest successful [CI run](https://github.com/smartzan63/mf-player/actions/workflows/ci.yml) on `main` and download the artifact whose name starts with `MF-Player-preview-arm64`. Extract the ZIP and install the APK. The preview uses Android's built-in codecs. Some audio and video formats need a device with a compatible decoder.
+
+The debug preview installs separately as `dev.mfplayer.ci`. Each runner can sign with a different debug key. If Android rejects an update because the signatures differ, uninstalling the old preview will also erase its settings and history. Stable releases use a separate package.
 
 1. Open a file, folder or stream. A slow camera pan makes the difference easy to see.
 2. Tap the three ascending bars in the playback controls to open Motion interpolation.
@@ -75,38 +77,27 @@ You need:
 - Rust stable with the `aarch64-linux-android` target (`rustup target add aarch64-linux-android`)
 - `glslangValidator` (the Rust build compiles the shaders to SPIR-V with it)
 
-The Qualcomm QNN runtime libraries and SDK headers are not in this repository. A build without them has the GPU backend only.
+On Linux x86-64, set `ANDROID_NDK_HOME` to the NDK directory and run:
 
-1. Restore the six Media3 libraries from the pinned Just Player revision. The script checks each SHA-256 against [the manifest](app/libs/inherited.json). It leaves existing files intact and stops on a mismatch. The player and UI use custom APIs for Dolby Vision and seek controls.
+```sh
+bash scripts/ci/build-android.sh
+```
 
-   ```sh
-   python3 scripts/ci/fetch-media3.py
-   ```
+This restores the six [pinned Media3 libraries](app/libs/inherited.json), builds the GPU backend and writes the APK to `app/build/outputs/apk/latestUniversal/debug/`. Extra arguments go to Gradle.
 
-2. On Linux x86-64, set `ANDROID_NDK_HOME` to the NDK directory. Build the native library and copy it to `app/src/main/jniLibsOwn/arm64-v8a/`.
+### Optional Qualcomm NPU build
 
-   ```sh
-   TC="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin"
-   export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$TC/aarch64-linux-android24-clang"
-   export SMOOTH_QNN_CC="$CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER"
-   export SMOOTH_QNN_AR="$TC/llvm-ar"
-   export RUSTFLAGS="-C link-arg=-Wl,-z,max-page-size=16384"
-   cargo build --locked --release --target aarch64-linux-android -p smooth-frame-bridge --lib
-   mkdir -p app/src/main/jniLibsOwn/arm64-v8a
-   cp target/aarch64-linux-android/release/libsmoothframes.so app/src/main/jniLibsOwn/arm64-v8a/
-   ```
+To build with the GPU and Qualcomm HTP v81 backends, run:
 
-   `native/build-android.sh` runs the same build and copy steps. It uses the same linker, C compiler and archiver settings as the command above.
+```sh
+bash scripts/ci/build-android.sh --npu
+```
 
-3. Build the APK:
+The [setup script](scripts/ci/qnn.py) fetches the QAIRT 2.49.0.260730 headers from Qualcomm, QNN Runtime 2.49.0 from Maven Central and the compiled [Practical-RIFE](https://github.com/hzwer/Practical-RIFE) 4.25 lite model from the pinned GitHub release `rife-v81-v1`. [Qualcomm's terms apply](THIRD_PARTY_NOTICES.md). The script checks SHA-256 hashes, caches inputs under `vendor/npu/` and verifies the runtime, model and notices in the APK. Missing or changed inputs stop the build. The GPU build ignores this cache.
 
-   ```sh
-   ./gradlew -PabiFilter=arm64-v8a :app:assembleLatestUniversalDebug
-   ```
+CI runs the GPU build for every pull request. After Rust checks, Android lint and unit tests pass, pushes and manual runs on `main` also build and verify the preview APK with GPU and NPU support. To reproduce it locally, run `bash scripts/ci/build-android.sh --npu -PciPreview=true`.
 
-   The APK is written to `app/build/outputs/apk/latestUniversal/debug/`.
-
-The optional NPU code needs a separately licensed Qualcomm SDK, runtime and a matching compiled RIFE context. The source preview omits the compiled context. Fetching the runtime alone cannot enable NPU playback.
+### Release builds
 
 For an arm64 release, [build the FFmpeg extension](app/libs/README.md) and keep its work directory in `work`. Build the AV1 extension with Ninja and Meson on Linux x86-64. The scripts fetch and verify dav1d, the Google cpu_features header package and the Media3 wrapper.
 
@@ -119,6 +110,8 @@ PYTHONPATH="$av1/tools" bash scripts/ci/build-av1.sh "$av1"
 ```
 
 Without these properties Gradle uses the corresponding inherited AARs. Use those builds only for local development.
+
+For a Play bundle with NPU support, run `bash native/build-android.sh --npu` before Gradle. Add `-PpreparedNpu=true` to the bundle command and verify the result with `python3 scripts/ci/qnn.py app/build/outputs/bundle/latestPlayRelease/*.aab`.
 
 For Google Play, build `:app:bundleLatestPlayRelease` with the same ABI and signing options. This variant uses the Android file picker, leaves system rotation unchanged and omits the OpenSubtitles search. The universal build keeps these optional features. Both builds include the policy and licence information under Settings > About MF Player.
 

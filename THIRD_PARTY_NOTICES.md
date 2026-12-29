@@ -17,6 +17,10 @@ MF Player derives from Just Player. The file chooser and double tap resources co
 - AndroidX: documentfile, recyclerview, coordinatorlayout, core, appcompat, preference.
 - Licence: Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
+## CI preview
+
+The CI preview uses Android platform codecs. It omits the FFmpeg, AV1, IAMF and MPEG-H decoder extensions described below.
+
 ## Media3 FFmpeg decoder extension
 
 The arm64 release uses FFmpeg 6.1.7 under LGPL 2.1 or later and the AndroidX Media3 1.11.1 wrapper under Apache 2.0. The release includes a separate source archive with the library sources, build script and instructions for relinking. See `app/libs/README.md` in the source tree. The bundled licences follow in the offline licences dialog.

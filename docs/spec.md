@@ -4,7 +4,7 @@ This file is the source of truth for what the app does. When code and this file 
 
 MF Player is a fork of Just Player by Marcel Dopita. It plays video through AndroidX Media3 and raises the video frame rate with real-time frame interpolation. Media3 keeps media loading, demuxing, decoder choice, audio, A/V sync, subtitles and streaming. Interpolation changes only the decoded video frames.
 
-The application ID is `dev.mfplayer`. The Java packages and resources keep the upstream `com.brouken.player` namespace.
+The application ID is `dev.mfplayer`. The CI debug preview uses `dev.mfplayer.ci` so it can coexist with the main app. It uses platform codecs and hides the decoder priority setting when no decoder extensions are bundled. The Java packages and resources keep the upstream `com.brouken.player` namespace.
 
 ## Settings
 

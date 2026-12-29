@@ -19,9 +19,12 @@ if (decoderDirs && project.findProperty("abiFilter") != "arm64-v8a") {
     throw new GradleException("The source decoder build requires -PabiFilter=arm64-v8a")
 }
 
-def qnnLibraries = fileTree("src/main/jniLibsOwn") { include "**/libQnn*.so" }
+def ciPreview = providers.gradleProperty("ciPreview").orNull == "true"
+def preparedNpu = providers.gradleProperty("preparedNpu").orNull == "true"
+def nativeDir = preparedNpu ? rootProject.file("vendor/npu/jni") : file("src/main/jniLibsOwn")
+def qnnLibraries = fileTree(nativeDir) { include "**/libQnn*.so" }
 def withQnn = !qnnLibraries.isEmpty()
-def qnnNotice = file("src/main/jniLibsOwn/QNN_NOTICE.txt")
+def qnnNotice = new File(nativeDir, "QNN_NOTICE.txt")
 
 android {
     namespace 'com.brouken.player'
@@ -37,6 +40,7 @@ android {
         buildConfigField "boolean", "SOURCE_AV1", (av1Dir != null).toString()
         buildConfigField "boolean", "SOURCE_FFMPEG", (ffmpegDir != null).toString()
         buildConfigField "boolean", "HAS_QNN", withQnn.toString()
+        resValue "bool", "has_decoder_extensions", (!ciPreview || !decoderDirs.isEmpty()).toString()
         versionName "0.${versionCode}"
         if (abiFilter) {
             def abiCodeMap = ["x86": 1, "x86_64": 2, "armeabi-v7a": 3, "arm64-v8a": 4]
@@ -51,7 +55,10 @@ android {
     }
     sourceSets {
         main {
-            jniLibs.srcDirs = ["src/main/jniLibsOwn"]
+            jniLibs.srcDirs = [nativeDir]
+            if (preparedNpu) {
+                assets.srcDir rootProject.file("vendor/npu/assets")
+            }
             for (def dir : decoderDirs.values()) {
                 java.srcDir new File(dir, "src/java")
                 jniLibs.srcDir new File(dir, "jni")
@@ -81,6 +88,9 @@ android {
         }
     }
     buildTypes {
+        debug {
+            if (ciPreview) applicationIdSuffix ".ci"
+        }
         release {
             if (signingPropsPath) {
                 signingConfig signingConfigs.upload
@@ -156,6 +166,10 @@ android {
 // Just Player c593ac3f5ca0784d06f424984abf8650f5bd1f8b. Pin only the AARs used by this build.
 def inheritedAars = new LinkedHashMap(new groovy.json.JsonSlurper().parse(file("libs/inherited.json")).sha256)
 decoderDirs.keySet().each { inheritedAars.remove("lib-decoder-${it}-release.aar".toString()) }
+// Preview APKs rely on Android codecs pending review of the inherited decoder binaries.
+if (ciPreview) {
+    inheritedAars.keySet().retainAll(["lib-exoplayer-release.aar", "lib-ui-release.aar"])
+}
 def aarFiles = files(inheritedAars.keySet().collect { file("libs/$it") })
 def verifyInheritedAars = tasks.register("verifyInheritedAars") {
     inputs.files(aarFiles)

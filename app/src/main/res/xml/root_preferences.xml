@@ -168,6 +168,7 @@
             app:entries="@array/decoder_priority_entries"
             app:entryValues="@array/decoder_priority_values"
             app:key="decoderPriority"
+            app:isPreferenceVisible="@bool/has_decoder_extensions"
             app:title="@string/pref_decoder_priority"
             app:useSimpleSummaryProvider="true" />
 
