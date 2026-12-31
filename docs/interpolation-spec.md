@@ -669,6 +669,13 @@ When creating the Vulkan frame path, the player skips automatic CPU trials
 if Android battery saver is on or thermal status is moderate or higher.
 The debug worker count still overrides automatic selection.
 
+For each 4x4 patch, the workers keep the two lowest integer search scores
+across all work ranges. They send Vulkan the winning displacement and the
+gap between the scores in hundredths. At a gap of 400 or less, Vulkan runs
+the full integer search again. Otherwise it scores the winner using its
+own texture sampler. This threshold is empirical. Both paths use the same
+subpixel fit and the startup comparison below.
+
 Before using NEON results, the engine compares both coarse flow fields
 after subpixel fitting with Vulkan on the same inputs. During these checks,
 Vulkan supplies the output. Four moving pairs must match byte for byte
@@ -1407,7 +1414,19 @@ per source, a copy for each output the generated level does not generate (a sour
 time or a shed repeat), and one present per output, at `fps / source_fps` outputs per pair. Each
 term is the worker's wall time for that call (CPU record and submit plus its fence wait), an
 exponentially weighted mean (weight 0.1, used after 4 samples, 0 before), kept per path and restarted
-when the stream size changes. The check is unchanged in form, `pair <= 0.85 x interval`, and now reads
+when the stream size changes.
+
+Since 0.328, a timed output queued early can spend part of the present call waiting for
+a free swapchain image. Before updating the present mean, subtract the smaller of the
+acquisition time (including its fence) and the time still left until the requested
+presentation at queue completion. Measure both for that output. Immediate and late
+outputs and acquisitions that had to recreate the swapchain keep their full cost.
+Recording, submission and the present submission fence always count. A failed or
+unqueued present supplies no sample. The window log reports the mean amount subtracted
+as `acquire discount` in ms per output. Worker busy time and raw wait counters still
+include the wait. The renderer drop rule is unchanged.
+
+The check is unchanged in form, `pair <= 0.85 x interval`, and now reads
 as the worker's predicted busy share under the margin 0.85 (15% left for the Java work on the same
 thread, jitter and the decoder). An engine without a cost model (NPU) still has no check. Example (a
 manual S10e run at Saver, 23.976 fps, 30 fps held): engine 33 ms per pair (0.79, fitted before),

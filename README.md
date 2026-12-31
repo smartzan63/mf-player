@@ -8,9 +8,16 @@ MF Player has no ads, tracking or in-app purchases. You can use it without an ac
 
 ## Try it
 
+Download the signed APK from the [latest release](https://github.com/smartzan63/mf-player/releases/latest). Open **Assets** and choose the file ending in `.apk` for ARM64 Android. The release includes FFmpeg and AV1 decoders.
+
+<details>
+<summary>Try a development preview</summary>
+
 For a test APK, open the latest successful [CI run](https://github.com/smartzan63/mf-player/actions/workflows/ci.yml) on `main` and download the artifact whose name starts with `MF-Player-preview-arm64`. Extract the ZIP and install the APK. The preview uses Android's built-in codecs. Some audio and video formats need a device with a compatible decoder.
 
 The debug preview installs separately as `dev.mfplayer.ci`. Each runner can sign with a different debug key. If Android rejects an update because the signatures differ, uninstalling the old preview will also erase its settings and history. Stable releases use a separate package.
+
+</details>
 
 1. Open a file, folder or stream. A slow camera pan makes the difference easy to see.
 2. Tap the three ascending bars in the playback controls to open Motion interpolation.
@@ -42,7 +49,7 @@ To see the same graph, open Settings → General, turn on FPS counter and choose
 
 Supported formats (from Media3 and the bundled extensions):
 
-- Audio: Vorbis, Opus, FLAC, ALAC, PCM/WAVE (mu-law, A-law), MP1, MP2, MP3, AMR (NB, WB), AAC (LC, ELD, HE; xHE on Android 9+), AC-3, E-AC-3, DTS, DTS-HD, TrueHD, IAMF, MPEG-H.
+- Audio: Vorbis, Opus, FLAC, ALAC, PCM/WAVE (mu-law, A-law), MP1, MP2, MP3, AMR (NB, WB), AAC (LC, ELD, HE; xHE on Android 9+), AC-3, E-AC-3, DTS, DTS-HD, TrueHD.
 - Video: H.263, H.264 AVC, H.265 HEVC, MPEG-4 SP, VP8, VP9, AV1.
 - Containers: MP4, MOV, WebM, MKV, Ogg, MPEG-TS, MPEG-PS, FLV, AVI.
 - Subtitles: SRT, SSA/ASS (limited styling), TTML, VTT, DVB.
@@ -109,7 +116,7 @@ PYTHONPATH="$av1/tools" bash scripts/ci/build-av1.sh "$av1"
 ./gradlew -PabiFilter=arm64-v8a -PffmpegDir="$work" -Pav1Dir="$av1" :app:bundleLatestPlayRelease
 ```
 
-Without these properties Gradle uses the corresponding inherited AARs. Use those builds only for local development.
+Pass both `ffmpegDir` and `av1Dir` for distribution. This builds with the two source kits and excludes all inherited decoder AARs, including IAMF and MPEG-H. If either kit is missing, use the build only for local development.
 
 For a Play bundle with NPU support, run `bash native/build-android.sh --npu` before Gradle. Add `-PpreparedNpu=true` to the bundle command and verify the result with `python3 scripts/ci/qnn.py app/build/outputs/bundle/latestPlayRelease/*.aab`.
 

@@ -4723,7 +4723,7 @@ impl VulkanEngine {
             height: self.height as u32,
         };
         // SAFETY: the image is an own shared image resting in FOREIGN/GENERAL.
-        unsafe { self.presenter.present(core, source, desired_present_ns) }
+        unsafe { self.presenter.present(core, source, desired_present_ns) }.map(|p| p.0)
     }
 
     // --- optional learned mode -----------------------------------------------

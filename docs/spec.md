@@ -6,6 +6,8 @@ MF Player is a fork of Just Player by Marcel Dopita. It plays video through Andr
 
 The application ID is `dev.mfplayer`. The CI debug preview uses `dev.mfplayer.ci` so it can coexist with the main app. It uses platform codecs and hides the decoder priority setting when no decoder extensions are bundled. The Java packages and resources keep the upstream `com.brouken.player` namespace.
 
+When both FFmpeg and AV1 source kits are supplied, the app bundles those two decoder extensions and keeps the decoder priority setting. It excludes all inherited decoder AARs, including IAMF and MPEG-H.
+
 ## Settings
 
 All interpolation settings live in Settings > General. Missing or unknown stored values are repaired to the default when the preferences load.

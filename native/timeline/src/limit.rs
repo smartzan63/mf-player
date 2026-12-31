@@ -186,6 +186,14 @@ impl WorkMean {
     }
 }
 
+/// Present cost charged to the ladder for a successfully queued output.
+/// Discount only acquisition time covered by the lead still available at
+/// queue completion. A late or immediate output pays the full wall time.
+pub fn present_work_us(elapsed_us: u64, acquire_us: u64, lead_ns: i64) -> u64 {
+    let spare_us = lead_ns.max(0) as u64 / 1000;
+    elapsed_us.saturating_sub(acquire_us.min(spare_us))
+}
+
 /// Worker work per frame outside the engine's cost model, in microseconds: the
 /// decoder-input conversion of each source (`source_us`), each output the engine does not
 /// generate (a source shown at its own time or a repeat the generated level sheds; a copy,

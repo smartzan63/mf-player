@@ -61,7 +61,9 @@ use std::sync::{
 };
 // Adjacent pairs share the first published copy of each padded plane.
 type Plane = [u16; 4160];
-type Best = Box<[u32; 4896]>;
+// Winner and runner-up for both directions, including reverse-store padding.
+const SCORE_WORDS: usize = 2 * 2 * 34 * 72;
+type Best = Box<[u32; SCORE_WORDS]>;
 struct Source {
     bytes: Box<[u8; PLANE]>,
     samples: OnceLock<Box<Plane>>,
@@ -104,7 +106,7 @@ impl Job {
         if first >= COUNT {
             return 0;
         }
-        let mut best = Box::new([u32::MAX; 4896]);
+        let mut best = Box::new([u32::MAX; SCORE_WORDS]);
         let a = self.sources[0].plane();
         let b = self.sources[1].plane();
         let mut n = 0;
@@ -115,7 +117,7 @@ impl Job {
             let end = (first + CHUNK).min(COUNT);
             // Only this thread writes this scratch field. The index allocation is
             // independent of completion order. Tie order is encoded in the score.
-            // SAFETY: two padded planes, private 4896-word scores and a subset of 0..81.
+            // SAFETY: two padded planes, private score storage and a subset of 0..81.
             unsafe {
                 mf_range_costs(
                     a.as_ptr(),
@@ -516,6 +518,29 @@ impl Drop for Worker {
 mod tests {
     use super::*;
     #[test]
+    fn close_runner_up_survives_worker_reduction() {
+        let a = [0; 4160];
+        let mut b = [0; 4160];
+        let mut raw = [0; PLANE];
+        // Half of this impulse is inside the patch at (20, 10). Zero
+        // costs 9.00 and moving right costs 9.01, in different ranges.
+        raw[4 * (10 * 60 + 18)] = 18;
+        let mut first: Best = Box::new([u32::MAX; SCORE_WORDS]);
+        let mut second = first.clone();
+        let mut out = [0; PLANE * 2];
+        // SAFETY: complete padded planes, separate score buffers and both output fields.
+        unsafe {
+            mf_prepare_plane(raw.as_ptr(), b.as_mut_ptr());
+            mf_range_costs(a.as_ptr(), b.as_ptr(), first.as_mut_ptr(), 0, 41);
+            mf_range_costs(a.as_ptr(), b.as_ptr(), second.as_mut_ptr(), 41, 81);
+            mf_reduce_costs(first.as_mut_ptr(), second.as_ptr());
+            mf_pack_costs(first.as_ptr(), out.as_mut_ptr());
+        }
+        let i = 4 * (10 * 60 + 20);
+        assert_eq!(&out[i..i + 4], &[4, 4, 1, 0]);
+    }
+
+    #[test]
     fn bounded_queue_and_slot_reuse() {
         let (tx, rx) = mpsc::sync_channel(1);
         let mut w = Worker::default();
@@ -532,7 +557,13 @@ mod tests {
         assert_eq!(first.execute(), 81);
         assert!(w.result(1, 3).is_none());
         let field = w.result(1, 1).unwrap();
-        assert!(field.as_chunks::<4>().0.iter().all(|p| *p == [4, 4, 0, 0]));
+        // The nearest nonzero displacement costs 9.01 on a flat plane.
+        let [lo, hi] = 901u16.to_le_bytes();
+        assert!(field
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .all(|p| *p == [4, 4, lo, hi]));
         assert!(w.result(1, 1).is_none());
         w.enqueue(3, 1, &flat);
         let late = rx.try_recv().unwrap();

@@ -169,6 +169,33 @@ fn ladder296_prior_adds_scaled_engine_cost_and_fixed_work() {
 }
 
 #[test]
+fn early_swapchain_wait_does_not_cap_24_to_60() {
+    // A 517 ms window had 31 acquires taking 350.8 ms, at least 34 ms
+    // of queue lead, and a 36.7 ms total prediction per source pair.
+    // Replay the average wait with the remaining work held constant.
+    let wait = 350_800 / 31;
+    let other = 36_700.0 - 2.5 * wait as f64;
+    let cost = |lead_ns| {
+        let work = limit::FixedWork {
+            present_us: limit::present_work_us(wait, wait, lead_ns) as f64,
+            ..Default::default()
+        };
+        other + limit::fixed_pair_us(work, 24.0, 60.0, 3)
+    };
+    assert!(cost(34_000_000) < limit::budget_us(24.0));
+    assert!(cost(0) > limit::budget_us(24.0));
+}
+
+#[test]
+fn present_keeps_submit_time_and_wait_beyond_queue_lead() {
+    use limit::present_work_us;
+    assert_eq!(present_work_us(13_000, 11_000, 34_000_000), 2_000);
+    assert_eq!(present_work_us(13_000, 11_000, 3_000_999), 10_000);
+    assert_eq!(present_work_us(13_000, 11_000, -1), 13_000);
+    assert_eq!(present_work_us(40_000, 0, 50_000_000), 40_000);
+}
+
+#[test]
 fn work_mean_needs_four_samples_and_follows_new_ones() {
     let mut m = limit::WorkMean::default();
     for _ in 0..3 {

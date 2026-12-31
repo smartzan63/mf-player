@@ -22,8 +22,9 @@ static void prep(Plane a, uint8_t *p) {
     }
 }
 typedef uint32_t Map[H][64];
-typedef uint32_t Best[2][34][72];
-_Static_assert(sizeof(Best) == 4896 * 4 && sizeof(Plane) == 4160 * 2,
+// [winner or runner-up][direction][row][padded column]
+typedef uint32_t Best[2][2][34][72];
+_Static_assert(sizeof(Best) == 9792 * 4 && sizeof(Plane) == 4160 * 2,
                "Rust buffer layout");
 void mf_prepare_plane(const uint8_t *ptr, Plane p) {
   uint8_t raw[2040];
@@ -35,6 +36,11 @@ void mf_prepare_plane(const uint8_t *ptr, Plane p) {
 static inline uint32x4_t candidate(uint32x4_t cost, int dx, int dy) {
   return vorrq_u32(vshlq_n_u32(cost, 8),
                    vdupq_n_u32((dx || dy) ? (dy + 4) * 16 + dx + 5 : 0));
+}
+static inline void update(uint32_t *p, uint32_t *runner, uint32x4_t value) {
+  uint32x4_t old = vld1q_u32(p);
+  vst1q_u32(p, vminq_u32(old, value));
+  vst1q_u32(runner, vminq_u32(vld1q_u32(runner), vmaxq_u32(old, value)));
 }
 // Evaluate a disjoint range of the 9x9 search. A 4x4 SAD fits in 16 bits
 // (16 * 4 * 255). The reversed displacement has the same SAD at the
@@ -69,30 +75,35 @@ void mf_range_costs(const uint16_t *a, const uint16_t *b, Best best, int first,
           uint32x4_t cols = {0, 1, 2, 3};
           uint32x4_t invalid =
               vcgeq_u32(vaddq_u32(cols, vdupq_n_u32(xx + dx)), vdupq_n_u32(60));
-          uint32_t *p = &best[0][y - 3][4 + xx],
-                   *q = &best[1][y - 3 + dy][4 + xx + dx];
-          vst1q_u32(p, vminq_u32(vld1q_u32(p),
-                                 vorrq_u32(invalid, candidate(cost, dx, dy))));
-          vst1q_u32(q, vminq_u32(vld1q_u32(q), candidate(cost, -dx, -dy)));
+          uint32_t *p = &best[0][0][y - 3][4 + xx],
+                   *q = &best[0][1][y - 3 + dy][4 + xx + dx];
+          uint32_t *p2 = &best[1][0][y - 3][4 + xx],
+                   *q2 = &best[1][1][y - 3 + dy][4 + xx + dx];
+          update(p, p2, vorrq_u32(invalid, candidate(cost, dx, dy)));
+          update(q, q2, candidate(cost, -dx, -dy));
         }
       }
   }
 }
 void mf_reduce_costs(uint32_t *dst, const uint32_t *src) {
-  for (int i = 0; i < 4896; i += 4)
-    vst1q_u32(dst + i, vminq_u32(vld1q_u32(dst + i), vld1q_u32(src + i)));
+  // Merge the two winners first. Either runner-up may still be second.
+  for (int i = 0; i < 4896; i += 4) {
+    update(dst + i, dst + 4896 + i, vld1q_u32(src + i));
+    vst1q_u32(dst + 4896 + i,
+              vminq_u32(vld1q_u32(dst + 4896 + i), vld1q_u32(src + 4896 + i)));
+  }
 }
 void mf_pack_costs(const Best best, uint8_t *out) {
   Map result[2];
   for (int d = 0; d < 2; d++)
     for (int y = 0; y < 34; y++)
       for (int x = 0; x < 60; x++) {
-        unsigned v = best[d][y][x + 4], rank = v & 255;
-        int pos = rank ? rank - 1 : 68, dx = (pos & 15) - 4,
-            dy = (pos >> 4) - 4;
-        unsigned raw =
-            ((v >> 8) - 900 * (abs(dx) + abs(dy)) - dx * dx - dy * dy) / 25;
-        result[d][y][x] = (dx + 4) | ((dy + 4) << 8) | (raw << 16);
+        unsigned v = best[0][d][y][x + 4], rank = v & 255;
+        unsigned pos = rank ? rank - 1 : 68;
+        unsigned margin = (best[1][d][y][x + 4] >> 8) - (v >> 8);
+        if (margin > 65535)
+          margin = 65535;
+        result[d][y][x] = (pos & 15) | ((pos >> 4) << 8) | (margin << 16);
       }
 
   for (int d = 0; d < 2; d++)

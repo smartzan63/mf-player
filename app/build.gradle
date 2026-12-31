@@ -36,7 +36,7 @@ android {
         applicationId "dev.mfplayer"
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 326
+        versionCode 328
         buildConfigField "boolean", "SOURCE_AV1", (av1Dir != null).toString()
         buildConfigField "boolean", "SOURCE_FFMPEG", (ffmpegDir != null).toString()
         buildConfigField "boolean", "HAS_QNN", withQnn.toString()
@@ -166,8 +166,8 @@ android {
 // Just Player c593ac3f5ca0784d06f424984abf8650f5bd1f8b. Pin only the AARs used by this build.
 def inheritedAars = new LinkedHashMap(new groovy.json.JsonSlurper().parse(file("libs/inherited.json")).sha256)
 decoderDirs.keySet().each { inheritedAars.remove("lib-decoder-${it}-release.aar".toString()) }
-// Preview APKs rely on Android codecs pending review of the inherited decoder binaries.
-if (ciPreview) {
+// Neither preview nor full source-kit builds may inherit unreviewed decoder binaries.
+if (ciPreview || (ffmpegDir && av1Dir)) {
     inheritedAars.keySet().retainAll(["lib-exoplayer-release.aar", "lib-ui-release.aar"])
 }
 def aarFiles = files(inheritedAars.keySet().collect { file("libs/$it") })

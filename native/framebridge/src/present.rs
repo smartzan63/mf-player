@@ -821,15 +821,16 @@ impl Presenter {
 
     /// Draws `source` into the next swapchain image and queues it, with
     /// `desired_present_ns` (CLOCK_MONOTONIC; 0: as soon as possible) when
-    /// display timing is available.
+    /// display timing is available. The second value is this call's image
+    /// acquisition time in us, excluding swapchain recovery from any discount.
     pub unsafe fn present(
         &mut self,
         core: &Core,
         source: Source,
         desired_present_ns: i64,
-    ) -> Result<Presented, String> {
+    ) -> Result<(Presented, u64), String> {
         if self.window.is_null() || self.surface_lost {
-            return Ok(Presented::NoWindow);
+            return Ok((Presented::NoWindow, 0));
         }
         core.require_alive()?;
         let Some(ext) = &core.swapchain_ext else {
@@ -890,7 +891,7 @@ impl Presenter {
                     ACQUIRE_FAILURES.fetch_add(1, Relaxed);
                     if e == vk::Result::ERROR_SURFACE_LOST_KHR {
                         self.lose_surface(core);
-                        return Ok(Presented::NoWindow);
+                        return Ok((Presented::NoWindow, 0));
                     }
                     if e == vk::Result::ERROR_DEVICE_LOST {
                         core.lost.set(true);
@@ -946,15 +947,15 @@ impl Presenter {
         match ext.queue_present(core.queue, &info) {
             Ok(suboptimal) => {
                 self.stale |= suboptimal;
-                Ok(Presented::Queued)
+                Ok((Presented::Queued, if retried { 0 } else { waited }))
             }
             Err(vk::Result::ERROR_OUT_OF_DATE_KHR) => {
                 self.stale = true;
-                Ok(Presented::OutOfDate)
+                Ok((Presented::OutOfDate, 0))
             }
             Err(vk::Result::ERROR_SURFACE_LOST_KHR) => {
                 self.lose_surface(core);
-                Ok(Presented::NoWindow)
+                Ok((Presented::NoWindow, 0))
             }
             Err(e) => {
                 if e == vk::Result::ERROR_DEVICE_LOST {

@@ -106,18 +106,30 @@ fn compile_neon(out: &Path) {
 }
 
 fn neon_fit_shader() -> String {
-    // Keep the original subpixel fit and its sampler arithmetic. The CPU
-    // provides the integer winner and its exact quarter-unit SAD.
+    // A close second can beat the integer winner after texture filtering.
+    // Keep the original search there. Always score the winner with Vulkan.
     let src = shaders::FLOW_SHADER;
-    let start = src.find("    vec2 pred = vec2(0.0);").unwrap();
-    let end = src.find("    // Parabolic sub-texel fit.").unwrap();
-    let decode = r#"    vec4 packedScore = floor(texelFetch(u_prev, ivec2(pc), 0)*255.0+0.5);
-    gBest = packedScore.xy - 4.0;
-    gRaw = dot(packedScore.zw,vec2(0.25,64.0));
-    if (all(equal(gBest, vec2(0.0)))) gRaw = min(gRaw, sadAt(pc));
-    gCost = gRaw + penalty(pc, gBest, vec2(0.0), 1.0);
+    let start = src.find("    // Integer window around").unwrap();
+    let end = src.find("    // END fine scores").unwrap();
+    // The last two bytes hold the gap in hundredths. Four SAD units
+    // across a 4x4 patch is an empirical guard, not a sampler guarantee.
+    // Startup still checks both complete fields against the GPU.
+    let choose = r#"    vec4 packedScore = floor(texelFetch(u_prev, ivec2(pc), 0) * 255.0 + 0.5);
+    if (dot(packedScore.zw, vec2(1.0, 256.0)) <= 400.0) {
 "#;
-    [&src[..start], decode, &src[end..]].concat()
+    let single = r#"    } else {
+        gBest = packedScore.xy - 4.0;
+        gRaw = 0.0;
+        // Match the reference lattice's accumulation order, including
+        // its separate zero-displacement candidate.
+        for (int y = 0; y < 4; y++) for (int x = 0; x < 4; x++) {
+            gRaw += abs(lumTgt(pc + gBest + vec2(float(x) - 1.5, float(y) - 1.5)) - refv[y * 4 + x]);
+        }
+        if (all(equal(gBest, vec2(0.0)))) gRaw = min(gRaw, sadAt(pc));
+        gCost = gRaw + penalty(pc, gBest, vec2(0.0), 1.0);
+    }
+"#;
+    [&src[..start], choose, &src[start..end], single, &src[end..]].concat()
 }
 
 fn main() {

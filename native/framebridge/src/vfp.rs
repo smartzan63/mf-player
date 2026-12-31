@@ -100,7 +100,8 @@ struct VkBackend {
     /// queued source, each output the engine does not generate, each present. One set
     /// read while the output runs at an interpolating rung (`[0]`) and one at plain (`[1]`), kept
     /// per stream size for the app process ([`FIXED_MEMORY`]).
-    fixed: [[WorkMean; 3]; 2],
+    /// The fourth mean tracks discounted acquisition time for diagnostics only.
+    fixed: [[WorkMean; 4]; 2],
     fixed_size: (i32, i32),
     /// The engine's output rate: which reading a sample belongs to.
     output_fps: f64,
@@ -112,7 +113,7 @@ struct VkBackend {
 }
 
 /// Stream size and its fixed-work readings.
-type FixedReadings = ((i32, i32), [[WorkMean; 3]; 2]);
+type FixedReadings = ((i32, i32), [[WorkMean; 4]; 2]);
 
 /// Fixed-work readings per stream size for the app process: a new path or engine of
 /// a size measured before starts with them (the ladder memory's counterpart for the worker work).
@@ -121,7 +122,7 @@ static FIXED_MEMORY: std::sync::Mutex<Vec<FixedReadings>> = std::sync::Mutex::ne
 impl VkBackend {
     /// The [`limit::FixedReadings`] measured so far.
     fn readings(&self) -> limit::FixedReadings {
-        let terms = |set: &[WorkMean; 3]| [set[0].us(), set[1].us(), set[2].us()];
+        let terms = |set: &[WorkMean; 4]| [set[0].us(), set[1].us(), set[2].us()];
         limit::FixedReadings {
             interpolating: terms(&self.fixed[0]),
             plain: terms(&self.fixed[1]),
@@ -322,11 +323,19 @@ impl Backend for VkBackend {
     }
     fn present(&mut self, image: usize, desired_ns: i64) -> Result<(), String> {
         let started = std::time::Instant::now();
-        let presented = self.display.present(image, desired_ns)?;
+        let (presented, acquire_us) = self.display.present_timed(image, desired_ns)?;
         if matches!(presented, crate::vulkan::Presented::Queued) {
-            self.queued_ns = Some(monotonic_ns());
+            let queued_ns = monotonic_ns();
+            self.queued_ns = Some(queued_ns);
+            let elapsed_us = started.elapsed().as_micros() as u64;
+            let work_us = limit::present_work_us(
+                elapsed_us,
+                acquire_us,
+                desired_ns.saturating_sub(queued_ns),
+            );
             let k = self.reading_index();
-            self.fixed[k][2].add(started.elapsed().as_micros() as f64);
+            self.fixed[k][2].add(work_us as f64);
+            self.fixed[k][3].add((elapsed_us - work_us) as f64);
         }
         Ok(())
     }
@@ -720,13 +729,17 @@ impl Stats {
                 None => format!("{r:.3} -"),
             })
             .collect();
+        let pacing_us = backend.fixed[backend.reading_index()][3]
+            .us()
+            .unwrap_or(0.0);
         let busy = format!(
-            ", worker busy {:.2} of wall (engine fence {:.2}), fixed {:.1} ms per pair ({}), predicted busy at margin {LADDER_COST_MARGIN} [{}]",
+            ", worker busy {:.2} of wall (engine fence {:.2}), fixed {:.1} ms per pair ({}), predicted busy at margin {LADDER_COST_MARGIN} [{}], acquire discount {:.2} ms per output",
             self.busy_us as f64 / wall_us,
             d[0] as f64 / wall_us,
             fixed_us / 1000.0,
             reading.name(),
-            fits.join(", ")
+            fits.join(", "),
+            pacing_us / 1000.0
         );
         let line = format!(
             "Vulkan frame path window{}: {:.0} ms, output {fps:.3} fps rung {rung}, cost {cost} ms per pair, render calls timed={} immediate={} drop={} other={} no_output={}, presented={} (interval min/median/max {} ms), release lateness min/median/max {} ms (negative: late), renderer drop counter +{}, engine fence waits {} in {:.1} ms (max {:.1}), acquire {} in {:.1} ms (max {:.1}, failures {}), present fence {:.1} ms{busy}, post_queue min/median/max {} ms",

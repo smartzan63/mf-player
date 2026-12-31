@@ -4,11 +4,17 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 0.328
+
+- Reduce unnecessary frame rate changes by accounting for time spent waiting for a free Vulkan display buffer. Late frames still count against the playback budget.
+- Recheck close NEON motion estimates on the GPU to reduce mismatches between the two paths.
+- Exclude the inherited IAMF and MPEG-H decoders when building with both FFmpeg and AV1 source kits. Playback of those audio formats depends on the device.
+
+## 0.326
 
 - Keep credentials, queries and fragments out of saved stream addresses and playback positions. Check the stream origin before adding Basic authentication to each initial request.
 - Reject redirects during automatic subtitle discovery and ignore late results after switching videos.
-- Use the MF Player banner on Android TV. The public build runs on the GPU and omits the compiled NPU model.
+- Use the MF Player banner on Android TV. The signed APK includes optional NPU acceleration for compatible Qualcomm devices.
 
 ## 0.325
 

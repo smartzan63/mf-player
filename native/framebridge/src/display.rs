@@ -401,8 +401,16 @@ impl Display {
 
     /// Presents output image `id` at `desired_present_ns` (CLOCK_MONOTONIC; 0: as soon as possible).
     pub fn present(&mut self, id: usize, desired_present_ns: i64) -> Result<Presented, String> {
+        self.present_timed(id, desired_present_ns).map(|p| p.0)
+    }
+
+    pub(crate) fn present_timed(
+        &mut self,
+        id: usize,
+        desired_present_ns: i64,
+    ) -> Result<(Presented, u64), String> {
         if !self.presenter.attached() {
-            return Ok(Presented::NoWindow);
+            return Ok((Presented::NoWindow, 0));
         }
         let t = self.get(id)?;
         let shown = t.source.as_deref().unwrap_or(&t.shared);
