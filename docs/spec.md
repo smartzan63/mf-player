@@ -325,6 +325,8 @@ fit, the row shows neither the fade nor the scrollbar.
 
 ## Distribution and privacy
 
+Both editions disable ExoPlayer platform diagnostics before building the player. The app does not upload usage events, playback measurements or crash reports to the developer. The optional FPS overlay stays local. Android system diagnostics remain under the user's control.
+
 Settings > About MF Player opens the privacy policy and licences offline. Both documents are bundled with the app. Builds with the Qualcomm runtime include its complete notice in the offline licences dialog. GPU-only builds open the dialog without that file. Builds using the source FFmpeg decoder show the LGPL 2.1 and Media3 Apache 2.0 licences offline. Builds with the source AV1 decoder also show the dav1d, cpu_features and C++ runtime notices.
 
 The Google Play build uses the Android system picker for videos, folders and subtitle files, including after an update from a build with a different picker selected. It hides the file access setting, leaves system rotation unchanged and requests no broad storage or media permission. It omits the OpenSubtitles menu item and search described below. Embedded tracks, local subtitle files and same-server subtitle discovery remain available.

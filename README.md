@@ -147,7 +147,7 @@ The `smooth-frame-bridge` host tests link against EGL and GLES. On Debian or Ubu
 
 ## Privacy
 
-The app has no analytics, ads or crash reporting. For ordinary network video links the player also checks for matching subtitles on the same server. These requests can include language codes from Android settings. It skips these checks for links with credentials, a query or a fragment. Online subtitle search is optional. See [docs/privacy.md](docs/privacy.md).
+MF Player has no ads. The developer does not run an analytics or crash reporting service. This source version disables ExoPlayer platform diagnostics. See the privacy policy for the behavior in 0.328. For ordinary network video links the player also checks for matching subtitles on the same server. These requests can include language codes from Android settings. It skips these checks for links with credentials, a query or a fragment. Online subtitle search is optional. See [docs/privacy.md](docs/privacy.md).
 
 ## Credits
 

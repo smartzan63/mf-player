@@ -36,7 +36,7 @@ android {
         applicationId "dev.mfplayer"
         minSdkVersion 23
         targetSdkVersion 36
-        versionCode 328
+        versionCode 329
         buildConfigField "boolean", "SOURCE_AV1", (av1Dir != null).toString()
         buildConfigField "boolean", "SOURCE_FFMPEG", (ffmpegDir != null).toString()
         buildConfigField "boolean", "HAS_QNN", withQnn.toString()

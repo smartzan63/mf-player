@@ -1660,6 +1660,7 @@ public class PlayerActivity extends Activity {
 
         ExoPlayer.Builder playerBuilder =
                 new ExoPlayer.Builder(this, renderersFactory)
+                        .setUsePlatformDiagnostics(false)
                         .setTrackSelector(trackSelector)
                         .setMediaSourceFactory(
                                 new DefaultMediaSourceFactory(this, extractorsFactory));

@@ -4,6 +4,11 @@ All notable changes to this project are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 0.329
+
+- Disable ExoPlayer platform diagnostics in both editions. The local FPS counter still works independently.
+- Clarify how the player handles network streams, subtitles and saved playback data in the offline privacy policy.
+
 ## 0.328
 
 - Reduce unnecessary frame rate changes by accounting for time spent waiting for a free Vulkan display buffer. Late frames still count against the playback budget.
