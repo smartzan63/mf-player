@@ -251,7 +251,7 @@ androidComponents {
 dependencies {
     implementation 'androidx.documentfile:documentfile:1.1.0'
     def media3_version = '1.11.1'
-    def androidxCoreVersion = '1.9.0'
+    def androidxCoreVersion = '1.20.0'
     implementation "androidx.media3:media3-session:$media3_version"
     implementation "androidx.media3:media3-datasource:$media3_version"
     implementation "androidx.media3:media3-decoder:$media3_version"
