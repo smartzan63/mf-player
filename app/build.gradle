@@ -286,7 +286,7 @@ dependencies {
     implementation 'com.sigpwned:chardet4j:78.1.0'
     implementation project(path: ':doubletapplayerview')
     implementation project(path: ':android-file-chooser')
-    if (ffmpegDir) compileOnly "org.checkerframework:checker-qual:3.43.0"
+    if (ffmpegDir) compileOnly "org.checkerframework:checker-qual:4.5.0"
     implementation aarFiles
     testImplementation 'junit:junit:4.13.2'
 }
